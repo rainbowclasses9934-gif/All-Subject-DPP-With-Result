@@ -914,6 +914,24 @@ body{background:#f3f6fb;color:var(--rc-ink);background-image:radial-gradient(cir
 .review-tools button.saved{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
 .review-note{font-size:.76rem;color:#64748b;margin:0 0 10px}
 
+
+/* A4 QUESTION-BANK PDF / PRINT */
+#print-question-bank{display:none}
+@page{size:A4;margin:14mm 13mm 15mm}
+@media print{
+  html,body{background:#fff!important;color:#111!important;display:block!important;min-height:0!important}
+  body>*:not(#print-question-bank){display:none!important}
+  #print-question-bank{display:block!important;width:100%!important;color:#111!important;background:#fff!important;font-family:Arial,"Noto Sans Devanagari",sans-serif!important;user-select:text!important}
+  .pdf-header{border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:16px}
+  .pdf-header h1{font-size:18pt;margin:0 0 5px;color:#172554}
+  .pdf-header p{font-size:9.5pt;margin:3px 0;color:#475569}
+  .pdf-question{break-inside:avoid-page;page-break-inside:avoid;border:1px solid #d7deea;border-radius:7px;padding:10px 12px;margin:0 0 12px}
+  .pdf-qtitle{font-size:11.5pt;font-weight:700;line-height:1.5;margin-bottom:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .pdf-option{font-size:10.5pt;line-height:1.5;margin:3px 0 3px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .pdf-answer{font-size:10.5pt;line-height:1.5;font-weight:700;color:#166534;border-top:1px dashed #cbd5e1;margin-top:8px;padding-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .pdf-footer{font-size:8.5pt;color:#64748b;margin-top:14px;text-align:center}
+}
+
 </style>
 </head>
 <body>
@@ -1455,15 +1473,10 @@ body{background:#f3f6fb;color:var(--rc-ink);background-image:radial-gradient(cir
 <!-- SUMMARY MODAL -->
 <div id="summary-modal" class="modal-overlay hidden">
     <div class="summary-glass">
-        <h3
-            style="
-                text-align:center;
-                color:#111;
-                margin-bottom:20px;
-                font-size:1.4rem;
-            ">
-            विस्तृत परिणाम
-        </h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+            <h3 style="color:#111;font-size:1.25rem;margin:0">विस्तृत परिणाम</h3>
+            <button type="button" class="btn btn-primary" style="padding:10px 14px;font-size:.9rem" onclick="downloadQuestionBankPDF()">⬇ PDF डाउनलोड</button>
+        </div>
         <div
             id="summary-content"
             class="summary-content-scroll">
@@ -1667,6 +1680,7 @@ let quizStartTime = null;
 let reviewQuestions = [];
 let bookmarkedQuestions = [];
 let quizDeadlineAt = null;
+let quizTimerPaused = false;
 function getQuizFeatureKey(kind){
     return `rainbow_${kind}_${window.verifiedStudentId||"guest"}_${document.getElementById("subject-select")?.value||""}_${document.getElementById("chapter-select")?.value||""}_${document.getElementById("quiz-select")?.value||""}`;
 }
@@ -1731,7 +1745,6 @@ function saveQuizState(){
             answers:userAnswers,
             currentIndex:currentQIndex,
             timeLeft:timeLeft,
-            deadlineAt:quizDeadlineAt || (Date.now()+timeLeft*1000),
             savedAt:Date.now()
         };
         localStorage.setItem(
@@ -1780,9 +1793,9 @@ function loadSavedQuizState(){
                 Math.max(0,data.currentIndex || 0),
                 currentQuestions.length - 1
             );
-        const remaining = data.deadlineAt ? Math.floor((data.deadlineAt-Date.now())/1000) : Number(data.timeLeft||1800);
-        timeLeft = Math.min(1800,Math.max(1,remaining));
-        quizDeadlineAt = data.deadlineAt || (Date.now()+timeLeft*1000);
+        // समय केवल सक्रिय टेस्ट के दौरान घटेगा; ऐप बंद रहने का समय नहीं।
+        timeLeft = Math.min(1800,Math.max(0,Number(data.timeLeft ?? 1800)));
+        quizDeadlineAt = null;
         return true;
     }catch(e){
         return false;
@@ -1821,6 +1834,7 @@ window.addEventListener(
     "popstate",
     function(event){
         const state = event.state;
+        if(!state || (state.screen !== "quiz" && state.screen !== "pre-submit")) pauseQuizTimer();
         document
             .getElementById("custom-modal")
             .classList.add("hidden");
@@ -1887,6 +1901,7 @@ window.addEventListener(
         }
         else if(state.screen === "quiz"){
             showScreen("quiz-screen");
+            resumeQuizTimer();
         }
         else if(state.screen === "pre-submit"){
             showScreen("pre-submit-screen");
@@ -1941,6 +1956,7 @@ function showScreen(screenId){
     }
 }
 function goToSetup(){
+    pauseQuizTimer();
     history.pushState(
         {screen:"selection"},
         ""
@@ -2717,7 +2733,8 @@ function startQuiz(){
             ).fill(null);
         currentQIndex = 0;
         timeLeft = 1800;
-        quizDeadlineAt = Date.now()+1800*1000;
+        quizDeadlineAt = null;
+        quizTimerPaused = false;
         loadQuizFeatures();
         window.currentQuizFinished =
             false;
@@ -2751,77 +2768,50 @@ function startQuiz(){
    TIMER
 ========================================================= */
 function startOverallTimer(){
-    clearInterval(
-        timerInterval
-    );
+    clearInterval(timerInterval);
+    quizTimerPaused = document.hidden || !document.getElementById("quiz-screen") || document.getElementById("quiz-screen").classList.contains("hidden");
     updateTimerDisplay();
-    document
-        .getElementById(
-            "time-warning"
-        )
-        .style.display =
-        timeLeft <= 600 ?
-        "block" :
-        "none";
-    if(timeLeft <= 600){
-        document
-            .getElementById(
-                "timer-ui"
-            )
-            .classList.add(
-                "timer-warning"
-            );
-    }else{
-        document
-            .getElementById(
-                "timer-ui"
-            )
-            .classList.remove(
-                "timer-warning"
-            );
-    }
-    timerInterval =
-        setInterval(() => {
-            timeLeft--;
-            updateTimerDisplay();
-            if(timeLeft === 600){
-                document
-                    .getElementById(
-                        "time-warning"
-                    )
-                    .style.display =
-                    "block";
-                document
-                    .getElementById(
-                        "timer-ui"
-                    )
-                    .classList.add(
-                        "timer-warning"
-                    );
-            }
-            /*
-             * हर 10 सेकंड में state save
-             */
-            if(
-                timeLeft % 10 === 0
-            ){
-                saveQuizState();
-            }
-            if(timeLeft <= 0){
-                clearInterval(
-                    timerInterval
-                );
-                saveQuizState();
-                showModal(
-                    "समय समाप्त! आपका DPP स्वचालित रूप से submit किया जा रहा है।"
-                );
-                setTimeout(
-                    submitQuiz,
-                    700
-                );
-            }
-        },1000);
+    document.getElementById("time-warning").style.display = timeLeft <= 600 ? "block" : "none";
+    document.getElementById("timer-ui").classList.toggle("timer-warning",timeLeft <= 600);
+    if(quizTimerPaused) return;
+    timerInterval = setInterval(() => {
+        if(document.hidden || document.getElementById("quiz-screen").classList.contains("hidden")){
+            pauseQuizTimer();
+            return;
+        }
+        timeLeft = Math.max(0,timeLeft-1);
+        updateTimerDisplay();
+        if(timeLeft === 600){
+            document.getElementById("time-warning").style.display = "block";
+            document.getElementById("timer-ui").classList.add("timer-warning");
+        }
+        if(timeLeft % 10 === 0) saveQuizState();
+        if(timeLeft <= 0){
+            clearInterval(timerInterval);
+            timerInterval = null;
+            saveQuizState();
+            showModal("समय समाप्त! आपका DPP स्वचालित रूप से submit किया जा रहा है।");
+            setTimeout(submitQuiz,700);
+        }
+    },1000);
 }
+function pauseQuizTimer(){
+    if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+    quizTimerPaused = true;
+    if(currentQuestions.length && !window.currentQuizFinished) saveQuizState();
+}
+function resumeQuizTimer(){
+    if(window.currentQuizFinished || !currentQuestions.length) return;
+    if(document.getElementById("quiz-screen")?.classList.contains("hidden")) return;
+    if(!timerInterval) startOverallTimer();
+}
+window.addEventListener("pagehide",()=>{if(currentQuestions.length && !window.currentQuizFinished) saveQuizState(); pauseQuizTimer();});
+window.addEventListener("beforeunload",()=>{if(currentQuestions.length && !window.currentQuizFinished) saveQuizState();});
+document.addEventListener("visibilitychange",()=>{
+    if(document.hidden) pauseQuizTimer();
+    else resumeQuizTimer();
+});
+window.addEventListener("pageshow",()=>{if(!document.hidden) resumeQuizTimer();});
 function updateTimerDisplay(){
     let m =
         Math.floor(
@@ -3546,6 +3536,40 @@ function generateSummary(){
     );
 }
 /* =========================================================
+   A4 QUESTION BANK PDF
+   Uses the browser's print-to-PDF engine so Hindi text remains sharp.
+========================================================= */
+function escapePdfText(value){
+    return String(value ?? "").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function downloadQuestionBankPDF(){
+    if(!Array.isArray(currentQuestions) || !currentQuestions.length){
+        alert("इस DPP के प्रश्न उपलब्ध नहीं हैं।"); return;
+    }
+    let root=document.getElementById("print-question-bank");
+    if(!root){root=document.createElement("section");root.id="print-question-bank";document.body.appendChild(root);}
+    const subject=document.getElementById("subject-select")?.selectedOptions?.[0]?.textContent?.trim() || "";
+    const chapter=document.getElementById("chapter-select")?.selectedOptions?.[0]?.textContent?.trim() || "";
+    const dpp=document.getElementById("quiz-select")?.selectedOptions?.[0]?.textContent?.trim() || "";
+    let html=`<header class="pdf-header"><h1>RAINBOW CLASSES — प्रश्न बैंक</h1><p>${escapePdfText(subject)}${chapter?" · "+escapePdfText(chapter):""}${dpp?" · "+escapePdfText(dpp):""}</p><p>कुल प्रश्न: ${currentQuestions.length} | सही उत्तर सहित अभ्यास प्रति</p></header>`;
+    currentQuestions.forEach((q,i)=>{
+        const opts=Array.isArray(q.options)?q.options:[];
+        const correct=Number(q.correct);
+        html+=`<article class="pdf-question"><div class="pdf-qtitle">प्रश्न ${i+1}. ${escapePdfText(q.question)}</div>`;
+        opts.forEach((opt,j)=>{html+=`<div class="pdf-option">${String.fromCharCode(65+j)}. ${escapePdfText(opt)}</div>`;});
+        const answer=Number.isInteger(correct)&&correct>=0&&correct<opts.length?`${String.fromCharCode(65+correct)}. ${escapePdfText(opts[correct])}`:"उत्तर उपलब्ध नहीं";
+        html+=`<div class="pdf-answer">सही उत्तर: ${answer}</div></article>`;
+    });
+    html+='<div class="pdf-footer">RAINBOW CLASSES · DPP Question Bank</div>';
+    root.innerHTML=html;
+    const oldTitle=document.title;
+    document.title="RAINBOW_CLASSES_Question_Bank";
+    window.print();
+    setTimeout(()=>{document.title=oldTitle;},1000);
+}
+window.addEventListener("afterprint",()=>{const root=document.getElementById("print-question-bank");if(root)root.innerHTML="";});
+
+/* =========================================================
    DOWNLOAD SCORE CARD
 ========================================================= */
 function downloadScoreCard(){
@@ -3589,7 +3613,7 @@ function downloadScoreCard(){
         );
     });
 }
-window.RAINBOW_DPP_BUILD="Advanced-Professional-1.0";
+window.RAINBOW_DPP_BUILD="Advanced-Professional-1.1-TimerPause-A4PDF";
 </script>
 </body>
 </html>
