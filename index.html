@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>RAINBOW CLASSES | Advanced DPP</title>
+<title>RAINBOW CLASSES | Advanced DPP 2.0</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 /* =========================================================
@@ -932,6 +932,95 @@ body{background:#f3f6fb;color:var(--rc-ink);background-image:radial-gradient(cir
   .pdf-footer{font-size:8.5pt;color:#64748b;margin-top:14px;text-align:center}
 }
 
+
+
+/* =========================================================
+   RAINBOW CLASSES — PROFESSIONAL UI 2.0
+   Visual refinement only: existing screens and quiz workflow retained.
+========================================================= */
+:root{
+  --rc-primary:#1746a2;
+  --rc-primary-2:#2563eb;
+  --rc-ink:#172033;
+  --rc-muted:#64748b;
+  --rc-line:#dbe3ef;
+  --rc-surface:#ffffff;
+  --rc-soft:#f5f8fc;
+  --rc-success:#15803d;
+  --rc-warning:#b45309;
+  --rc-danger:#b91c1c;
+}
+html{scroll-behavior:smooth}
+body{color:var(--rc-ink);background:#f3f6fb}
+.container{max-width:760px;padding-left:16px;padding-right:16px}
+.top-bar-glass{background:rgba(255,255,255,.96);border-bottom:1px solid var(--rc-line);box-shadow:0 3px 14px rgba(15,23,42,.07);backdrop-filter:blur(14px)}
+.top-bar-title{color:#14213d;letter-spacing:.15px}
+.card{border:1px solid var(--rc-line);box-shadow:0 8px 26px rgba(15,23,42,.065);border-radius:18px}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.q-counter{font-size:1rem;font-weight:800;letter-spacing:.1px}
+.q-status{font-size:.8rem;line-height:1.4;margin-top:4px;color:var(--rc-muted)}
+.timer-box{min-width:94px;text-align:center;padding:10px 13px;border-radius:12px;font-variant-numeric:tabular-nums;font-weight:800;font-size:1.05rem}
+.progress-section{margin-top:16px}
+.progress-meta{font-size:.76rem;font-weight:700;color:#526078;letter-spacing:.02em}
+.progress-track{height:8px;border-radius:99px;background:#e8edf5;overflow:hidden}
+.progress-fill{border-radius:99px;background:linear-gradient(90deg,#1746a2,#3b82f6)}
+.autosave-row{justify-content:flex-end;margin-top:10px}
+.autosave-status{font-size:.72rem;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534!important;padding:5px 9px;border-radius:99px}
+.question-text{font-size:clamp(1.03rem,2.4vw,1.18rem);line-height:1.72;font-weight:750;color:#172033;letter-spacing:.005em;margin-top:21px;margin-bottom:18px;overflow-wrap:anywhere;user-select:text}
+.option-item{min-height:52px;padding:13px 14px;line-height:1.55;border-radius:12px;align-items:flex-start;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.option-content{overflow-wrap:anywhere;user-select:text}
+.option-item.selected{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 2px rgba(37,99,235,.08)}
+.btn,.glass-btn-dock{min-height:44px;border-radius:11px;font-weight:750;letter-spacing:.01em;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.btn:active,.glass-btn-dock:active,.review-tools button:active{transform:scale(.985)}
+.btn:focus-visible,.glass-btn-dock:focus-visible,.palette-btn:focus-visible,.review-tools button:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
+.nav-btns{gap:10px;margin-top:20px}
+.nav-btns button{width:50%;min-height:46px}
+.palette-card{background:#f8fafc;border:1px solid var(--rc-line);padding:15px;border-radius:15px}
+.palette-title{font-size:.9rem;color:#25344d}
+.palette-summary{font-size:.74rem;font-weight:650;color:#64748b;text-align:right}
+.question-palette{gap:8px}
+.palette-btn{position:relative;min-height:40px;border-radius:9px;font-variant-numeric:tabular-nums}
+.palette-btn.flagged{outline:2px solid #f59e0b;outline-offset:1px;background:#fffbeb;color:#92400e}
+.palette-btn.bookmarked:not(.current)::after{content:'★';position:absolute;right:3px;top:0;font-size:9px;line-height:1;color:#1d4ed8}
+.palette-btn.current{background:#1746a2;color:#fff;border-color:#1746a2}
+.palette-btn.current.flagged{box-shadow:inset 0 0 0 2px #f59e0b}
+.palette-btn.current.bookmarked::after{content:'★';position:absolute;right:4px;top:2px;font-size:9px;color:#fff}
+.legend-dot.review{background:#f59e0b}
+.legend-dot.bookmarked{background:#2563eb}
+.palette-legend{gap:9px 13px;font-size:.7rem;color:#58667c}
+.review-tools{gap:9px;margin-top:3px}
+.review-tools button{min-height:42px;border-radius:10px;transition:background .18s ease,border-color .18s ease,transform .16s ease}
+.review-note{line-height:1.5;color:#718096}
+.input-group input,.glass-select-box{min-height:48px}
+.options-glass,.modal-glass,.summary-glass{border:1px solid var(--rc-line);box-shadow:0 18px 48px rgba(15,23,42,.18);border-radius:18px}
+.option-card{border:1px solid var(--rc-line);border-radius:11px;padding:13px 15px;line-height:1.5;transition:background .16s ease,border-color .16s ease}
+.option-card:active{background:#eff6ff;border-color:#93b4ef}
+.summary-glass{max-width:650px;max-height:88vh;padding:20px}
+.summary-content-scroll{max-height:68vh;padding:2px 5px 2px 1px;overscroll-behavior:contain}
+.summary-item{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:14px;margin:0 0 12px;line-height:1.58;overflow-wrap:anywhere}
+.summary-item>div:first-child{color:#1e293b;font-weight:650}
+.ans-correct,.ans-wrong{font-weight:750}
+#summary-modal .btn{min-height:42px}
+#summary-modal .btn-primary{width:auto;min-height:40px;box-shadow:none}
+#time-warning{border-radius:10px;padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:.85rem;font-weight:700;line-height:1.5}
+.timer-warning{background:#fff1f2!important;border-color:#fecdd3!important;color:#be123c!important}
+.dock-card{border-radius:14px}
+.score-receipt-card{border-radius:16px}
+@media(max-width:420px){
+  .container{padding-left:11px;padding-right:11px}
+  .card{padding:17px;border-radius:16px}
+  .top-bar-glass{height:62px;padding:0 12px}
+  .top-bar-title{font-size:.96rem;max-width:57%}
+  .question-text{font-size:1.02rem;line-height:1.68}
+  .option-item{padding:12px 11px;font-size:.94rem;gap:9px}
+  .option-letter{min-width:28px;height:28px}
+  .palette-btn{height:38px;min-height:38px}
+  .summary-glass{padding:15px;max-height:90vh}
+  .summary-content-scroll{max-height:70vh}
+  .review-tools button{font-size:.82rem;padding:9px 8px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -1167,6 +1256,14 @@ body{background:#f3f6fb;color:var(--rc-ink);background-image:radial-gradient(cir
             <div class="legend-item">
                 <span class="legend-dot unanswered"></span>
                 Unanswered
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot review"></span>
+                Review
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot bookmarked"></span>
+                Bookmark
             </div>
         </div>
     </div>
@@ -2774,6 +2871,15 @@ function startOverallTimer(){
     document.getElementById("time-warning").style.display = timeLeft <= 600 ? "block" : "none";
     document.getElementById("timer-ui").classList.toggle("timer-warning",timeLeft <= 600);
     if(quizTimerPaused) return;
+    if(timeLeft <= 0){
+        timeLeft = 0;
+        updateTimerDisplay();
+        saveQuizState();
+        if(!window.currentQuizFinished){
+            setTimeout(()=>{ if(!window.currentQuizFinished) submitQuiz(); },0);
+        }
+        return;
+    }
     timerInterval = setInterval(() => {
         if(document.hidden || document.getElementById("quiz-screen").classList.contains("hidden")){
             pauseQuizTimer();
@@ -2979,6 +3085,7 @@ function renderQuestionPalette(){
                 );
             }
             if(reviewQuestions.includes(index)) btn.classList.add("flagged");
+            if(bookmarkedQuestions.includes(index)) btn.classList.add("bookmarked");
             if(
                 index === currentQIndex
             ){
